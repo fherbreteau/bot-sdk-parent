@@ -1,0 +1,42 @@
+schema: spec-driven
+
+context: |
+  Before changing code or software behavior, create and review a complete OpenSpec change (proposal, delta specs, design when applicable, and tasks), then implement only that plan. For urgent fixes, create a minimal but valid plan before changing code.
+  Keep all work on a dedicated branch based on an up-to-date main branch; use feat/<change-name> or fix/<change-name>. Never push directly to main. Open a pull request linking the OpenSpec change. Pure editorial documentation changes may omit OpenSpec but still require a branch and pull request.
+
+operations:
+  archive:
+    guidance:
+      - Before archiving a change, verify its implementation against its artifacts with the verify workflow (openspec-verify-change), unless that verification has already been run on the current state of the implementation.
+      - Do not archive while the verification reports unresolved critical issues; fix them (or update the change) and verify again first. Report any remaining warnings to the user before archiving.
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
