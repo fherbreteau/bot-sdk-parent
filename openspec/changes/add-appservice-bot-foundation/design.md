@@ -195,7 +195,8 @@ A `BeanPostProcessor` in the autoconfigure module scans beans and validates thei
   - `build.yml`: PR and main, JDK 25, `./mvnw verify`, including failsafe with Docker
   - `snapshot.yml`: main, deploy with `-Psnapshot`
   - `prepare-release.yml` and `release.yml`: tag, then Central
-  - `security.yml`: CodeQL
+  - `security.yml`: the same jobs as `matrix-sdk-parent` (visibility check, CodeQL for Java when public, Trivy dependency scan with SARIF upload when public)
+  - the *Build* jobs become required status checks of the *Main branch PR and CI policy* ruleset, which already protects `main` (see `docs/ci-and-release.md`)
   - Dependabot
 - ArchUnit rules live in `bot-sdk-integration-tests`, which sees every module's classes. They cover: no Spring/servlet/`matrix_client.core` in the domain or application; no adapter-to-adapter dependencies; the domain does not depend on the application.
 
