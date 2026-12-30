@@ -6,7 +6,7 @@ Status values: **done**, **in progress**, **planned**.
 
 | # | Change | Goal | Status |
 |---|---|---|---|
-| 0 | `add-project-documentation` | Project documentation: README, contributor guide, security policy, architecture decision records, this site. | in progress |
+| 0 | `add-project-documentation` | Project documentation: README, contributor guide, security policy, architecture decision records, this site. | done |
 | 1 | `add-appservice-bot-foundation` | Multi-module hexagonal SDK and Spring Boot starter: configuration and registration file, Application Service API endpoints, virtual users, event handlers, acting as users with retries, in-memory state, sample bot. | planned |
 | 2 | `add-jdbc-state-store` | JDBC adapter (Spring JDBC and Flyway; PostgreSQL and H2) for the state stores, so that processed transactions and registered users survive restarts. | planned |
 | 3 | `add-e2ee-device-identity` | A device per virtual user, an Olm account through `vodozemac-java`, upload of device and one-time keys, crypto store port. | planned |
