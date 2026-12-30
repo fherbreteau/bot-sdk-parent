@@ -26,7 +26,7 @@ for MODULE in "${MODULES[@]}"; do
     continue
   fi
   VERSION=$(echo "$METADATA" | grep -o '<release>[^<]*</release>' | sed 's/<[^>]*>//g' || true)
-  if [ -z "$VERSION" ]; then
+  if [[ -z "$VERSION" ]]; then
     echo "$MODULE: no release yet on Maven Central, Javadoc not deployed"
     continue
   fi
