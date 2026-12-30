@@ -1,0 +1,87 @@
+name: GitHub Pages
+
+on:
+  pull_request:
+    # Pull requests only check that the site builds; nothing is deployed.
+    paths:
+      - 'bot-sdk-docs/**'
+      - '.github/scripts/fetch-latest-javadoc.sh'
+      - '.github/workflows/pages.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'bot-sdk-docs/**'
+      - '.github/scripts/fetch-latest-javadoc.sh'
+      - '.github/workflows/pages.yml'
+  workflow_run:
+    # Redeploy after every successful Release run so that /apidocs/latest/
+    # serves the Javadoc of the new release.
+    workflows: ["Release"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    # workflow_run fires on any conclusion: only rebuild after a successful release.
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    name: Build the project site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+
+      - name: Install MkDocs Material
+        run: python -m pip install --require-hashes -r bot-sdk-docs/requirements.txt
+
+      - name: Build the site
+        working-directory: bot-sdk-docs
+        # --strict fails the build on broken internal links and missing snippets
+        run: mkdocs build --strict
+
+      - name: Fetch the Javadoc of the latest release
+        # The site hosts the Javadoc of the latest Maven Central release under
+        # /apidocs/latest/<module>/. Modules without a release are skipped.
+        if: ${{ github.event_name != 'pull_request' }}
+        run: .github/scripts/fetch-latest-javadoc.sh bot-sdk-docs/site
+
+      - name: Upload Pages artifact
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: bot-sdk-docs/site
+
+  deploy:
+    # - Never deploy from a pull request.
+    # - GitHub Pages needs a paid plan for a private repository, and the site
+    #   would be public anyway: no deployment while the repository is private.
+    if: ${{ github.event_name != 'pull_request' && github.event.repository.private == false }}
+    name: Deploy the project site
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

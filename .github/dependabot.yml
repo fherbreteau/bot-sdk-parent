@@ -1,0 +1,13 @@
+version: 2
+
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # Locked requirements (with hashes) of the documentation site.
+  - package-ecosystem: "pip"
+    directory: "/bot-sdk-docs"
+    schedule:
+      interval: "weekly"
