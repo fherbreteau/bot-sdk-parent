@@ -46,7 +46,7 @@ jobs:
       - name: Install MkDocs Material
         uses: py-actions/py-dependency-install@30aa0023464ed4b5b116bd9fbdab87acf01a484e # v4.1.0
         with:
-          path: matrix-docs/requirements.txt
+          path: bot-sdk-docs/requirements.txt
 
       - name: Build the site
         working-directory: bot-sdk-docs
